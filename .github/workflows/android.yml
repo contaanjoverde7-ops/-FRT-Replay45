@@ -1,3 +1,4 @@
+
 name: Build FRT Replay 45
 
 on:
@@ -19,8 +20,13 @@ jobs:
 
       - name: Prepare Android SDK
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager não encontrado"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract project
         run: |
@@ -39,3 +45,4 @@ jobs:
         with:
           name: FRT-Replay45-APK
           path: source/FRT_Replay45_Android/app/build/outputs/apk/debug/app-debug.apk
+          
